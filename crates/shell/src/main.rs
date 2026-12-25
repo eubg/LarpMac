@@ -29,7 +29,9 @@ use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 
 #[link(name = "kernel32")]
 extern "system" {
+    #[link_name = "CreateMutexW"]
     fn CreateMutexW_FFI(lp_attributes: *const core::ffi::c_void, initial_owner: i32, lpname: PCWSTR) -> HANDLE;
+    #[link_name = "SetDeviceGammaRamp"]
     fn SetDeviceGammaRamp_FFI(hdc: *mut core::ffi::c_void, ramp: *const core::ffi::c_void) -> i32;
 }
 use windows::Win32::Graphics::Direct2D::{ID2D1Bitmap, ID2D1RenderTarget};

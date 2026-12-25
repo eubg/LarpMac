@@ -380,7 +380,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
         rt.BeginDraw();
         let _ = rt.Clear(Some(&desenho::cor((0.0, 0.0, 0.0, 0.0))));
         let esc = c.escala;
-        let identidade = Matrix3x2 { m11: esc, m12: 0.0, m21: 0.0, m22: esc, m31: 0.0, m32: 0.0 };
+        let identidade = Matrix3x2 { M11: esc, M12: 0.0, M21: 0.0, M22: esc, M31: 0.0, M32: 0.0 };
         let _ = rt.SetTransform(&identidade);
         let dip_w = pw as f32 / esc;
         let dip_h = ph as f32 / esc;
@@ -388,7 +388,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
         desenho::desenhar_vidro(rt, Retangulo::novo(0.0, 0.0, dip_w, dip_h), pal.raio_janela, &pal, c.ajustes.vidro_contorno, None, Some(&c.luz), c.ajustes.escuro);
         desenhar_titulo(rt, c, dip_w);
         // content transform: translate below the title strip
-        let cont = Matrix3x2 { m11: esc, m12: 0.0, m21: 0.0, m22: esc, m31: 0.0, m32: TITULO_ALTURA * esc };
+        let cont = Matrix3x2 { M11: esc, M12: 0.0, M21: 0.0, M22: esc, M31: 0.0, M32: TITULO_ALTURA * esc };
         let _ = rt.SetTransform(&cont);
         let mut d = Desenho {
             hwnd,
@@ -402,7 +402,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
             luz: Some(c.luz),
         };
         c.h.desenhar(&mut d);
-        let _ = rt.SetTransform(&Matrix3x2 { m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, m31: 0.0, m32: 0.0 });
+        let _ = rt.SetTransform(&Matrix3x2 { M11: 1.0, M12: 0.0, M21: 0.0, M22: 1.0, M31: 0.0, M32: 0.0 });
         if rt.EndDraw(None, None).is_err() {
             c.rt = None;
         }

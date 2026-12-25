@@ -18,6 +18,7 @@ use windows::Win32::System::Memory::{
 
 #[link(name = "kernel32")]
 extern "system" {
+    #[link_name = "CreateFileMappingW"]
     fn CreateFileMappingW_FFI(hfile: HANDLE, lp_attributes: *const core::ffi::c_void, fl_protect: u32, max_high: u32, max_low: u32, lpname: PCWSTR) -> HANDLE;
 }
 use windows::Win32::System::Threading::GetCurrentProcess;
