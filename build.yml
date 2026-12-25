@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Compilar e montar dist\LarpMac
+        shell: pwsh
+        run: ./build-rust.ps1
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: LarpMac-dist
+          path: dist/LarpMac
+          if-no-files-found: error
