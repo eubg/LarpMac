@@ -127,7 +127,7 @@ impl ManejadorApp for App {
         self.check(d, x, cw, &mut y, "Substituir o Explorer como shell de logon (avançado, reversível)", self.opt_shell, Acao::OptShellWinlogon);
         y += 10.0;
         // log area
-        let log_h = 150.0;
+        let log_h = 118.0;
         let caixa = Retangulo::novo(x, y, cw, log_h);
         d.vidro(caixa, 12.0);
         let mut ly = caixa.y + 16.0;
@@ -170,6 +170,20 @@ impl ManejadorApp for App {
                     Acao::Instalar => self.comecar_instalacao(),
                 }
                 return;
+            }
+        }
+    }
+    fn tecla(&mut self, vk: u32) {
+        // Enter = primary button (Instalar / Concluir) as a keyboard fallback.
+        if vk == 0x0D && !self.instalando {
+            if self.feito {
+                if self.modo.tem_shell() {
+                    let shell = destino_instalacao().join(nomes::SHELL_EXE);
+                    let _ = std::process::Command::new(shell).spawn();
+                }
+                std::process::exit(0);
+            } else {
+                self.comecar_instalacao();
             }
         }
     }
@@ -564,5 +578,5 @@ fn main() {
         return;
     }
     let app = App::novo();
-    std::process::exit(rodar("Instalar o LarpMac", "LarpMacSetup", 720.0, 640.0, app));
+    std::process::exit(rodar("Instalar o LarpMac", "LarpMacSetup", 720.0, 730.0, app));
 }

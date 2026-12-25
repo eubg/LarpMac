@@ -7,9 +7,13 @@ use std::sync::{Arc, Mutex};
 
 #[link(name = "kernel32")]
 extern "system" {
+    #[link_name = "CreatePipe"]
     fn CreatePipe_FFI(read: *mut *mut core::ffi::c_void, write: *mut *mut core::ffi::c_void, attrs: *const core::ffi::c_void, size: u32) -> i32;
+    #[link_name = "ReadFile"]
     fn ReadFile_FFI(h: *mut core::ffi::c_void, buf: *mut u8, to_read: u32, read: *mut u32, overlapped: *const core::ffi::c_void) -> i32;
+    #[link_name = "WriteFile"]
     fn WriteFile_FFI(h: *mut core::ffi::c_void, buf: *const u8, to_write: u32, written: *mut u32, overlapped: *const core::ffi::c_void) -> i32;
+    #[link_name = "CreateProcessW"]
     fn CreateProcessW_FFI(app: *const u16, cmd: *mut u16, proc_attrs: *const core::ffi::c_void, thread_attrs: *const core::ffi::c_void, inherit: i32, flags: u32, env: *const core::ffi::c_void, cwd: *const u16, si: *const windows::Win32::System::Threading::STARTUPINFOW, pi: *mut windows::Win32::System::Threading::PROCESS_INFORMATION) -> i32;
 }
 

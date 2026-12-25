@@ -128,7 +128,7 @@ unsafe extern "system" fn proc<H: ManejadorApp + 'static>(hwnd: HWND, msg: u32, 
     match msg {
         WM_CREATE => {
             let dpi = GetDpiForWindow(hwnd);
-            c.escala = (dpi.max(96) as f32) / 96.0;
+            c.escala = ((dpi.max(96) as f32) / 96.0).clamp(0.5, 4.0);
             LRESULT(0)
         }
         WM_ERASEBKGND => LRESULT(1),
@@ -258,9 +258,8 @@ unsafe extern "system" fn proc<H: ManejadorApp + 'static>(hwnd: HWND, msg: u32, 
             LRESULT(0)
         }
         WM_DPICHANGED => {
-            c.escala = ((l.0 >> 16) as u32).max(96) as f32 / 96.0;
-            let r = l.0;
-            let _ = r;
+            let dpi = (((w.0 >> 16) & 0xFFFF) as u32).max(96);
+            c.escala = ((dpi as f32) / 96.0).clamp(0.5, 4.0);
             let sug = unsafe { &*(l.0 as *const RECT) };
             unsafe {
                 let _ = SetWindowPos(hwnd, None, sug.left, sug.top, sug.right - sug.left, sug.bottom - sug.top, SWP_FRAMECHANGED);
@@ -299,8 +298,9 @@ unsafe extern "system" fn proc<H: ManejadorApp + 'static>(hwnd: HWND, msg: u32, 
 }
 
 fn ponterio(_hwnd: HWND, l: LPARAM, escala: f32) -> (f32, f32) {
-    let x = (l.0 as i16) as f32 / escala.max(0.5);
-    let y = ((l.0 >> 16) as i16) as f32 / escala.max(0.5);
+    let e = escala.clamp(0.5, 4.0);
+    let x = (l.0 as i16) as f32 / e;
+    let y = ((l.0 >> 16) as i16) as f32 / e;
     (x, y)
 }
 fn botao_em(x: f32, y: f32) -> u8 {
@@ -380,7 +380,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
         rt.BeginDraw();
         let _ = rt.Clear(Some(&desenho::cor((0.0, 0.0, 0.0, 0.0))));
         let esc = c.escala;
-        let identidade = Matrix3x2 { m11: esc, m12: 0.0, m21: 0.0, m22: esc, m31: 0.0, m32: 0.0 };
+        let identidade = Matrix3x2 { M11: esc, M12: 0.0, M21: 0.0, M22: esc, M31: 0.0, M32: 0.0 };
         let _ = rt.SetTransform(&identidade);
         let dip_w = pw as f32 / esc;
         let dip_h = ph as f32 / esc;
@@ -388,7 +388,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
         desenho::desenhar_vidro(rt, Retangulo::novo(0.0, 0.0, dip_w, dip_h), pal.raio_janela, &pal, c.ajustes.vidro_contorno, None, Some(&c.luz), c.ajustes.escuro);
         desenhar_titulo(rt, c, dip_w);
         // content transform: translate below the title strip
-        let cont = Matrix3x2 { m11: esc, m12: 0.0, m21: 0.0, m22: esc, m31: 0.0, m32: TITULO_ALTURA * esc };
+        let cont = Matrix3x2 { M11: esc, M12: 0.0, M21: 0.0, M22: esc, M31: 0.0, M32: TITULO_ALTURA * esc };
         let _ = rt.SetTransform(&cont);
         let mut d = Desenho {
             hwnd,
@@ -402,7 +402,7 @@ fn pintar<H: ManejadorApp + 'static>(hwnd: HWND, c: &mut Caixa<H>) {
             luz: Some(c.luz),
         };
         c.h.desenhar(&mut d);
-        let _ = rt.SetTransform(&Matrix3x2 { m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, m31: 0.0, m32: 0.0 });
+        let _ = rt.SetTransform(&Matrix3x2 { M11: 1.0, M12: 0.0, M21: 0.0, M22: 1.0, M31: 0.0, M32: 0.0 });
         if rt.EndDraw(None, None).is_err() {
             c.rt = None;
         }
@@ -424,7 +424,7 @@ fn desenhar_titulo(rt: &ID2D1HwndRenderTarget, c: &Caixa<impl ManejadorApp>, dip
 /// Run the message loop for a small app. [classe] should be unique per app.
 pub fn rodar<H: ManejadorApp + 'static>(titulo: &str, classe: &str, largura_dip: f32, altura_dip: f32, h: H) -> i32 {
     let ajustes = Ajustes::carregar();
-    let escala0 = (unsafe { GetDpiForSystem() }.max(96) as f32) / 96.0;
+    let escala0 = (((unsafe { GetDpiForSystem() }.max(96)) as f32) / 96.0).clamp(0.5, 4.0);
     let caixa = Box::new(Caixa::<H> {
         h,
         rt: None,
